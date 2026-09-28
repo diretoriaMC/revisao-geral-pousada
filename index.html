@@ -5753,12 +5753,7 @@ function adicionarComentarioCompra(id) {
 // disponíveis em window.OFURO. Os IDs internos usam o prefixo "of-".
 // ═════════════════════════════════════════════════════════════════
 window.OFURO = (function() {
-// ============================================================
-// CONFIGURAÇÃO SUPABASE
-// ============================================================
-const SUPABASE_URL = 'https://gmxlghpjoroiuwdytsfh.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdteGxnaHBqb3JvaXV3ZHl0c2ZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MzI3MDgsImV4cCI6MjA5MzAwODcwOH0.5ZI8bGASQx1GpnHiaGU1HlgTXrOyauYxZmfB72nVboI';
-// ============================================================
+// Dados guardados na aba "Ofurôs" da planilha, via Apps Script (SCRIPT_URL).
 
 const OFUROS=[
   {num:1,local:'Terceiro andar',g:'t3'},{num:2,local:'Terceiro andar',g:'t3'},
@@ -5776,15 +5771,12 @@ let alarmeAtivo=true, alarmeInterval=null, alarmedIds=new Set(), audioCtx=null;
 let somAtivo=false, somInterval=null;
 let editTaxa=null;
 
-// ---- API SUPABASE ----
-async function sbFetch(path, opts={}){
-  const res=await fetch(SUPABASE_URL+'/rest/v1/'+path,{
-    headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=representation',...(opts.headers||{})},
-    ...opts
-  });
-  if(!res.ok) throw new Error(await res.text());
-  const txt=await res.text();
-  return txt?JSON.parse(txt):[];
+// ---- API (Google Sheets via Apps Script) ----
+async function ofListar(){
+  const res=await fetch(SCRIPT_URL+'?action=ofuros&_='+Date.now());
+  const j=await res.json();
+  if(j.status!=='ok') throw new Error(j.msg||'Erro no servidor');
+  return (j.registros||[]).map(r=>({...r, ofuro:Number(r.ofuro)||r.ofuro}));
 }
 
 async function loadData(){
@@ -5792,9 +5784,9 @@ async function loadData(){
   const status=document.getElementById('of-storage-status');
   const count=document.getElementById('of-storage-count');
   try{
-    recs=await sbFetch('ofuros?order=created_at.desc');
+    recs=await ofListar();
     bar.style.background='#E6F1FB'; bar.style.borderColor='#185FA5'; bar.style.color='#0C447C';
-    status.textContent='☁️ Conectado ao Supabase —';
+    status.textContent='☁️ Conectado ao Google Sheets —';
     count.textContent=recs.length+' registro'+(recs.length!==1?'s':'');
   }catch(e){
     bar.style.background='#FCEBEB'; bar.style.borderColor='#E24B4A'; bar.style.color='#A32D2D';
@@ -5805,13 +5797,14 @@ async function loadData(){
 }
 
 async function saveNew(r){
-  await sbFetch('ofuros',{method:'POST',body:JSON.stringify(r)});
+  if(!r.created_at) r.created_at=new Date().toISOString();
+  await _postarScript({action:'ofuro_criar',registro:r});
 }
 async function updateField(id,fields){
-  await sbFetch('ofuros?id=eq.'+id,{method:'PATCH',body:JSON.stringify(fields)});
+  await _postarScript({action:'ofuro_atualizar',id:id,campos:fields});
 }
 async function deleteRec(id){
-  await sbFetch('ofuros?id=eq.'+id,{method:'DELETE'});
+  await _postarScript({action:'ofuro_excluir',id:id});
 }
 
 // ---- PDF ----
