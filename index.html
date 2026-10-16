@@ -1747,7 +1747,47 @@
     #aba-ofuros .print-header p{font-size:11px;color:#666;margin-top:3px;}
     @media(max-width:600px){#aba-ofuros .fr{grid-template-columns:1fr;}#aba-ofuros .fr3{grid-template-columns:1fr 1fr;}#aba-ofuros .stats-row{grid-template-columns:repeat(2,1fr);}#aba-ofuros .ofuro-grid.t3{grid-template-columns:repeat(2,1fr);}#aba-ofuros .uso-panel{grid-template-columns:1fr 1fr;}#aba-ofuros .rec-main{grid-template-columns:44px 1fr;}#aba-ofuros .ra{flex-direction:row;justify-content:space-between;padding-top:8px;grid-column:1/-1;}#aba-ofuros .taxa-row{flex-wrap:wrap;}#aba-ofuros .mfr{grid-template-columns:1fr;}
     }
-  </style>
+  
+    /* ── AGENDA DA GERÊNCIA ── */
+    .ag-topo { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+    .ag-filtros { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-bottom:12px; }
+    .ag-chip { padding:5px 12px; border-radius:16px; border:1px solid #c5d3e8; background:#fff; color:#1F3864; font-size:12px; cursor:pointer; font-family:inherit; }
+    .ag-chip.ativo { background:#1F3864; color:#fff; border-color:#1F3864; }
+    .ag-card { background:#fff; border:1px solid #dde5f0; border-left:5px solid #2E75B6; border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+    .ag-card.hoje { border-left-color:#e65100; background:#fff8f0; }
+    .ag-card.atrasada { border-left-color:#c62828; background:#fff5f5; }
+    .ag-card.concluida { border-left-color:#2e7d32; opacity:.7; }
+    .ag-card.pausada { border-left-color:#9e9e9e; opacity:.65; }
+    .ag-titulo { font-size:15px; font-weight:700; color:#1F3864; }
+    .ag-desc { font-size:13px; color:#444; margin-top:4px; white-space:pre-wrap; }
+    .ag-meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .ag-tag { font-size:11px; padding:3px 8px; border-radius:10px; background:#eef3fa; color:#1F3864; font-weight:600; }
+    .ag-tag.quando { background:#e3f2fd; color:#0d47a1; }
+    .ag-tag.hoje { background:#ffe0b2; color:#bf360c; }
+    .ag-tag.atrasada { background:#ffcdd2; color:#b71c1c; }
+    .ag-tag.ok { background:#c8e6c9; color:#1b5e20; }
+    .ag-acoes { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .ag-acoes button { padding:6px 12px; border-radius:8px; border:1px solid #c5d3e8; background:#fff; font-size:12px; cursor:pointer; font-family:inherit; color:#1F3864; }
+    .ag-acoes .ag-btn-ok { background:#2e7d32; border-color:#2e7d32; color:#fff; font-weight:600; }
+    .ag-acoes .ag-btn-del { color:#c62828; border-color:#f3c0c0; }
+    .ag-lembretes { display:flex; flex-direction:column; gap:6px; margin:6px 0 4px; }
+    .ag-lembretes label { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:500; margin:0; cursor:pointer; }
+    .ag-lembretes input { width:auto; margin:0; }
+    .ag-linha2 { display:flex; gap:10px; }
+    .ag-linha2 > div { flex:1; }
+    #ag-alerta { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:10000; }
+    #ag-alerta.ativo { display:flex; }
+    #ag-alerta .ag-alerta-box { background:#fff; border-radius:16px; padding:24px 22px; max-width:420px; width:90%; text-align:center; border:3px solid #e65100; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+    #ag-alerta .ag-alerta-icone { font-size:46px; margin-bottom:8px; }
+    #ag-alerta .ag-alerta-tipo { font-size:12px; font-weight:700; letter-spacing:.5px; color:#e65100; text-transform:uppercase; }
+    #ag-alerta .ag-alerta-titulo { font-size:19px; font-weight:700; color:#1F3864; margin:6px 0; }
+    #ag-alerta .ag-alerta-msg { font-size:14px; color:#555; margin-bottom:16px; line-height:1.5; white-space:pre-wrap; }
+    #ag-alerta .ag-alerta-btns { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+    #ag-alerta button { padding:10px 18px; border-radius:8px; border:none; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
+    #ag-alerta .ag-a-ok { background:#e65100; color:#fff; }
+    #ag-alerta .ag-a-concl { background:#2e7d32; color:#fff; }
+    #ag-alerta .ag-a-cont { font-size:12px; color:#888; margin-top:10px; }
+</style>
 </head>
 <body>
 
@@ -2563,6 +2603,21 @@
 
 
 <div class="aba-principal" id="aba-gerencia">
+  <div class="diretrizes-wrap" style="margin-bottom:18px;">
+    <h2 style="font-size:18px;color:#1F3864;margin-bottom:4px;text-align:center;">⏰ Ações Agendadas e Periódicas</h2>
+    <div style="text-align:center;font-size:12px;color:#8a9ab0;margin-bottom:10px;">Toca alarme no dia e hora da ação, e nos lembretes escolhidos (1 semana, 1 dia ou 1 hora antes).</div>
+    <div class="ag-topo">
+      <button class="btn-nova-diretriz" style="margin:0;" onclick="abrirModalAgenda()">➕ Nova ação</button>
+      <button class="ag-chip" id="ag-btn-notif" onclick="agendaPedirNotificacao()">🔔 Ativar notificações</button>
+    </div>
+    <div class="ag-filtros" id="ag-filtros">
+      <button class="ag-chip ativo" data-f="proximas" onclick="agendaFiltrar('proximas',this)">Próximas</button>
+      <button class="ag-chip" data-f="periodicas" onclick="agendaFiltrar('periodicas',this)">Periódicas</button>
+      <button class="ag-chip" data-f="concluidas" onclick="agendaFiltrar('concluidas',this)">Concluídas</button>
+      <button class="ag-chip" data-f="todas" onclick="agendaFiltrar('todas',this)">Todas</button>
+    </div>
+    <div id="agenda-lista"><div class="pend-vazio" style="padding:16px;">⏳ Carregando...</div></div>
+  </div>
   <div class="diretrizes-wrap">
     <h2 style="font-size:18px;color:#1F3864;margin-bottom:12px;text-align:center;">💰 Compras e Orçamentos</h2>
     <button class="btn-nova-diretriz" onclick="abrirModalCompra()">➕ Novo Item</button>
@@ -2572,6 +2627,63 @@
   </div>
 </div>
 
+
+<!-- MODAL AGENDA (Gerência) -->
+<div class="modal-overlay" id="modal-agenda">
+  <div class="modal-content">
+    <h3 id="modal-agenda-titulo">Nova ação</h3>
+    <input type="hidden" id="ag-id" value="">
+    <label>Título da ação</label>
+    <input type="text" id="ag-titulo" placeholder="Ex: Pagar conta de energia / Limpar caixa d'água">
+    <label>Descrição (opcional)</label>
+    <textarea id="ag-descricao" placeholder="Detalhes, contatos, valores..."></textarea>
+    <div class="ag-linha2">
+      <div><label>Data</label><input type="date" id="ag-data"></div>
+      <div><label>Hora</label><input type="time" id="ag-hora" value="08:00"></div>
+    </div>
+    <label>Repetir</label>
+    <select id="ag-recorrencia">
+      <option value="nenhuma">Não repetir (ação única)</option>
+      <option value="diaria">Todo dia</option>
+      <option value="semanal">Toda semana</option>
+      <option value="quinzenal">A cada 15 dias</option>
+      <option value="mensal">Todo mês</option>
+      <option value="trimestral">A cada 3 meses</option>
+      <option value="semestral">A cada 6 meses</option>
+      <option value="anual">Todo ano</option>
+    </select>
+    <label>Lembretes antes da ação</label>
+    <div class="ag-lembretes">
+      <label><input type="checkbox" id="ag-lem-1s"> 📅 1 semana antes</label>
+      <label><input type="checkbox" id="ag-lem-1d" checked> 🗓️ 1 dia antes</label>
+      <label><input type="checkbox" id="ag-lem-1h" checked> ⏱️ 1 hora antes</label>
+    </div>
+    <div style="font-size:11px;color:#8a9ab0;">O alarme principal sempre toca no dia e hora da ação.</div>
+    <label>Responsável (opcional)</label>
+    <input type="text" id="ag-responsavel" placeholder="Quem deve executar">
+    <label>Cadastrado por</label>
+    <input type="text" id="ag-autor" placeholder="Seu nome">
+    <div class="modal-actions">
+      <button class="btn-modal-cancelar" onclick="fecharModalAgenda()">Cancelar</button>
+      <button class="btn-modal-salvar" id="ag-btn-salvar" onclick="salvarAgenda()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ALERTA DA AGENDA -->
+<div id="ag-alerta">
+  <div class="ag-alerta-box">
+    <div class="ag-alerta-icone" id="ag-alerta-icone">⏰</div>
+    <div class="ag-alerta-tipo" id="ag-alerta-tipo"></div>
+    <div class="ag-alerta-titulo" id="ag-alerta-titulo"></div>
+    <div class="ag-alerta-msg" id="ag-alerta-msg"></div>
+    <div class="ag-alerta-btns">
+      <button class="ag-a-concl" id="ag-alerta-concl" onclick="agendaConcluirDoAlerta()">✅ Concluir</button>
+      <button class="ag-a-ok" onclick="agendaFecharAlerta()">OK, ciente</button>
+    </div>
+    <div class="ag-a-cont" id="ag-alerta-cont"></div>
+  </div>
+</div>
 
 <!-- MODAL COMPRA -->
 <div class="modal-overlay" id="modal-compra">
@@ -4271,7 +4383,7 @@ function abrirAbaPrincipal(aba) {
   });
   window.scrollTo(0, 0);
   if (aba === 'pendencias') carregarPendenciasGeral();
-  if (aba === 'gerencia') carregarCompras();
+  if (aba === 'gerencia') { carregarCompras(); carregarAgenda(); }
   if (aba === 'ofuros' && window.OFURO) OFURO.iniciar();
 }
 
@@ -6301,6 +6413,344 @@ setInterval(()=>loadData(), 30000);
   };
 })();
 
+
+// ═════════════════════════════════════════════════════════════════
+// AGENDA DA GERÊNCIA — ações agendadas/periódicas com alarme
+// O alarme é verificado a cada 30s em qualquer aba do sistema,
+// enquanto a página estiver aberta. Cada alarme toca uma vez por
+// aparelho (controle em localStorage).
+// ═════════════════════════════════════════════════════════════════
+let _agenda = [];
+let _agendaFiltro = 'proximas';
+let _agendaFila = [];          // alertas aguardando exibição
+let _agendaAlertaAtual = null;
+let _agendaSomTimer = null;
+const _AG_REC_NOMES = { nenhuma:'Ação única', diaria:'Todo dia', semanal:'Toda semana', quinzenal:'A cada 15 dias',
+  mensal:'Todo mês', trimestral:'A cada 3 meses', semestral:'A cada 6 meses', anual:'Todo ano' };
+const _AG_LEM = { '1s': { ms: 7*24*3600e3, nome: '1 semana antes' },
+                  '1d': { ms: 24*3600e3,   nome: '1 dia antes' },
+                  '1h': { ms: 3600e3,      nome: '1 hora antes' } };
+
+function _agLS(k, v) {
+  try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
+}
+function _agDataStr(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function _agBase(a) {
+  if (!a.data) return null;
+  const [y,m,d] = a.data.split('-').map(Number);
+  const [hh,mm] = (a.hora || '08:00').split(':').map(Number);
+  return new Date(y, m-1, d, hh||0, mm||0, 0);
+}
+// n-ésima ocorrência (0 = data inicial)
+function _agOcorrencia(a, n) {
+  const b = _agBase(a); if (!b) return null;
+  if (n === 0) return b;
+  const d = new Date(b);
+  const meses = { mensal:1, trimestral:3, semestral:6, anual:12 }[a.recorrencia];
+  if (a.recorrencia === 'diaria') d.setDate(b.getDate() + n);
+  else if (a.recorrencia === 'semanal') d.setDate(b.getDate() + 7*n);
+  else if (a.recorrencia === 'quinzenal') d.setDate(b.getDate() + 15*n);
+  else if (meses) {
+    // mantém o dia do mês; se não existir (ex.: 31), usa o último dia
+    const alvo = b.getMonth() + meses*n;
+    d.setDate(1); d.setMonth(alvo);
+    const ultimo = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+    d.setDate(Math.min(b.getDate(), ultimo));
+  } else return null;
+  return d;
+}
+function _agConcluidas(a) {
+  return String(a.concluidas || '').split(',').map(x => x.trim()).filter(Boolean);
+}
+// Ocorrência "da vez": a primeira ainda não concluída.
+function _agPendente(a) {
+  const feitas = _agConcluidas(a);
+  if (!a.recorrencia || a.recorrencia === 'nenhuma') {
+    const b = _agBase(a);
+    return b && feitas.indexOf(_agDataStr(b)) === -1 ? b : null;
+  }
+  const ultima = feitas.slice().sort().pop();
+  for (let n = 0; n < 5000; n++) {
+    const o = _agOcorrencia(a, n);
+    if (!o) return null;
+    const ds = _agDataStr(o);
+    if (ultima && ds <= ultima) continue;
+    if (feitas.indexOf(ds) === -1) return o;
+  }
+  return null;
+}
+function _agFmt(d) {
+  const dias = ['dom','seg','ter','qua','qui','sex','sáb'];
+  return dias[d.getDay()] + ', ' + String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear()
+       + ' às ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function _agFalta(d) {
+  const diff = d - new Date();
+  const hojeStr = _agDataStr(new Date());
+  if (diff < 0) {
+    if (_agDataStr(d) === hojeStr) return { cls:'hoje', txt:'⏰ HOJE (horário já passou)' };
+    const dias = Math.floor(-diff / 864e5);
+    return { cls:'atrasada', txt:'⚠️ ATRASADA' + (dias > 0 ? ' há ' + dias + ' dia' + (dias>1?'s':'') : '') };
+  }
+  if (_agDataStr(d) === hojeStr) {
+    const h = Math.floor(diff/36e5), m = Math.floor(diff%36e5/6e4);
+    return { cls:'hoje', txt:'⏰ HOJE · em ' + (h ? h + 'h ' : '') + m + 'min' };
+  }
+  const dias = Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - new Date(new Date().toDateString())) / 864e5);
+  return { cls:'quando', txt: dias === 1 ? 'Amanhã' : 'Em ' + dias + ' dias' };
+}
+
+function carregarAgenda(silencioso) {
+  const lista = document.getElementById('agenda-lista');
+  if (!silencioso && lista) lista.innerHTML = '<div class="pend-vazio" style="padding:16px;">⏳ Carregando...</div>';
+  return fetch(SCRIPT_URL + '?action=agenda&t=' + Date.now())
+    .then(r => r.json())
+    .then(j => {
+      if (j.status !== 'ok') throw new Error(j.msg || 'erro');
+      _agenda = j.registros || [];
+      renderAgenda();
+      verificarAlarmesAgenda();
+    })
+    .catch(e => {
+      if (!silencioso && lista) lista.innerHTML = '<div class="pend-vazio" style="padding:16px;color:#c62828;">❌ Erro ao carregar a agenda: ' + _escHtml(e.message) + '</div>';
+    });
+}
+
+function agendaFiltrar(f, el) {
+  _agendaFiltro = f;
+  document.querySelectorAll('#ag-filtros .ag-chip').forEach(c => c.classList.toggle('ativo', c === el));
+  renderAgenda();
+}
+
+function renderAgenda() {
+  const lista = document.getElementById('agenda-lista');
+  if (!lista) return;
+  const itens = _agenda.map(a => ({ a, prox: a.ativo === 'nao' ? null : _agPendente(a) }));
+  let filtrados = itens.filter(({a, prox}) => {
+    const periodica = a.recorrencia && a.recorrencia !== 'nenhuma';
+    if (_agendaFiltro === 'proximas')   return !!prox;
+    if (_agendaFiltro === 'periodicas') return periodica;
+    if (_agendaFiltro === 'concluidas') return !periodica && !prox;
+    return true;
+  });
+  filtrados.sort((x, y) => (x.prox ? x.prox.getTime() : 9e15) - (y.prox ? y.prox.getTime() : 9e15));
+  if (!filtrados.length) {
+    const msg = { proximas:'Nenhuma ação pendente. 🎉', periodicas:'Nenhuma ação periódica cadastrada.',
+                  concluidas:'Nenhuma ação concluída ainda.', todas:'Nenhuma ação cadastrada ainda.' }[_agendaFiltro];
+    lista.innerHTML = '<div style="padding:14px;text-align:center;color:#8a9ab0;font-size:13px;">⏰ ' + msg + '</div>';
+    return;
+  }
+  lista.innerHTML = filtrados.map(({a, prox}) => {
+    const periodica = a.recorrencia && a.recorrencia !== 'nenhuma';
+    const pausada = a.ativo === 'nao';
+    let cls = '', quando = '';
+    if (pausada) { cls = 'pausada'; quando = '<span class="ag-tag">⏸️ Pausada</span>'; }
+    else if (!prox) { cls = 'concluida'; quando = '<span class="ag-tag ok">✅ Concluída</span>'; }
+    else {
+      const f = _agFalta(prox);
+      cls = f.cls === 'quando' ? '' : f.cls;
+      quando = '<span class="ag-tag ' + f.cls + '">' + f.txt + '</span><span class="ag-tag quando">📅 ' + _agFmt(prox) + '</span>';
+    }
+    const lems = String(a.lembretes || '').split(',').filter(k => _AG_LEM[k]).map(k => _AG_LEM[k].nome);
+    const ultimaFeita = _agConcluidas(a).sort().pop();
+    return '<div class="ag-card ' + cls + '">' +
+      '<div class="ag-titulo">' + _escHtml(a.titulo) + '</div>' +
+      (a.descricao ? '<div class="ag-desc">' + _escHtml(a.descricao) + '</div>' : '') +
+      '<div class="ag-meta">' + quando +
+        '<span class="ag-tag">🔁 ' + (_AG_REC_NOMES[a.recorrencia] || 'Ação única') + '</span>' +
+        (lems.length ? '<span class="ag-tag">🔔 ' + lems.join(' · ') + '</span>' : '') +
+        (a.responsavel ? '<span class="ag-tag">👤 ' + _escHtml(a.responsavel) + '</span>' : '') +
+        (periodica && ultimaFeita ? '<span class="ag-tag ok">Última feita: ' + ultimaFeita.split('-').reverse().join('/') + '</span>' : '') +
+      '</div>' +
+      '<div class="ag-acoes">' +
+        (prox && !pausada ? '<button class="ag-btn-ok" onclick="concluirAgenda(\'' + a.id + '\')">✅ ' + (periodica ? 'Concluir esta vez' : 'Concluir') + '</button>' : '') +
+        '<button onclick="abrirModalAgenda(\'' + a.id + '\')">✏️ Editar</button>' +
+        (periodica ? '<button onclick="pausarAgenda(\'' + a.id + '\')">' + (pausada ? '▶️ Reativar' : '⏸️ Pausar') + '</button>' : '') +
+        (!periodica && !prox ? '<button onclick="reabrirAgenda(\'' + a.id + '\')">↩️ Reabrir</button>' : '') +
+        '<button class="ag-btn-del" onclick="excluirAgenda(\'' + a.id + '\')">🗑️ Excluir</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function abrirModalAgenda(id) {
+  const a = id ? _agenda.find(x => x.id === id) : null;
+  document.getElementById('modal-agenda-titulo').textContent = a ? '✏️ Editar ação' : '➕ Nova ação';
+  document.getElementById('ag-id').value = a ? a.id : '';
+  document.getElementById('ag-titulo').value = a ? a.titulo : '';
+  document.getElementById('ag-descricao').value = a ? a.descricao : '';
+  document.getElementById('ag-data').value = a ? a.data : _agDataStr(new Date());
+  document.getElementById('ag-hora').value = a ? (a.hora || '08:00') : '08:00';
+  document.getElementById('ag-recorrencia').value = a ? (a.recorrencia || 'nenhuma') : 'nenhuma';
+  const lems = a ? String(a.lembretes || '').split(',') : ['1d','1h'];
+  ['1s','1d','1h'].forEach(k => document.getElementById('ag-lem-' + k).checked = lems.indexOf(k) !== -1);
+  document.getElementById('ag-responsavel').value = a ? a.responsavel : '';
+  document.getElementById('ag-autor').value = a ? a.criado_por : (_agLS('ag_autor') || '');
+  document.getElementById('modal-agenda').classList.add('ativo');
+}
+function fecharModalAgenda() { document.getElementById('modal-agenda').classList.remove('ativo'); }
+
+function salvarAgenda() {
+  const id = document.getElementById('ag-id').value;
+  const titulo = document.getElementById('ag-titulo').value.trim();
+  const data = document.getElementById('ag-data').value;
+  const hora = document.getElementById('ag-hora').value || '08:00';
+  const autor = document.getElementById('ag-autor').value.trim();
+  if (!titulo) { alert('Informe o título da ação.'); return; }
+  if (!data)   { alert('Informe a data da ação.'); return; }
+  if (!autor)  { alert('Informe quem está cadastrando.'); return; }
+  _agLS('ag_autor', autor);
+  const reg = {
+    id: id || ('AG' + Date.now()),
+    titulo, data, hora,
+    descricao: document.getElementById('ag-descricao').value.trim(),
+    recorrencia: document.getElementById('ag-recorrencia').value,
+    lembretes: ['1s','1d','1h'].filter(k => document.getElementById('ag-lem-' + k).checked).join(','),
+    responsavel: document.getElementById('ag-responsavel').value.trim(),
+    criado_por: autor
+  };
+  if (!id) { reg.ativo = 'sim'; reg.concluidas = ''; }
+  const btn = document.getElementById('ag-btn-salvar');
+  btn.disabled = true; btn.textContent = 'Salvando...';
+  _postarScript({ action: 'agenda_salvar', registro: reg })
+    .then(() => {
+      const ex = _agenda.find(x => x.id === reg.id);
+      if (ex) Object.assign(ex, reg); else _agenda.push(reg);
+      fecharModalAgenda(); renderAgenda();
+      setTimeout(() => carregarAgenda(true), 1500);
+    })
+    .catch(e => alert('Erro ao salvar: ' + e.message))
+    .finally(() => { btn.disabled = false; btn.textContent = 'Salvar'; });
+}
+
+function _agAtualizar(id, campos) {
+  const a = _agenda.find(x => x.id === id); if (!a) return Promise.resolve();
+  Object.assign(a, campos); renderAgenda();
+  return _postarScript({ action: 'agenda_salvar', registro: Object.assign({ id }, campos) })
+    .catch(e => { alert('Erro ao salvar: ' + e.message); carregarAgenda(true); });
+}
+function concluirAgenda(id) {
+  const a = _agenda.find(x => x.id === id); if (!a) return;
+  const p = _agPendente(a); if (!p) return;
+  if (!confirm('Marcar "' + a.titulo + '" de ' + _agFmt(p) + ' como concluída?')) return;
+  const lista = _agConcluidas(a); lista.push(_agDataStr(p));
+  return _agAtualizar(id, { concluidas: lista.join(',') });
+}
+function reabrirAgenda(id) {
+  const a = _agenda.find(x => x.id === id); if (!a) return;
+  return _agAtualizar(id, { concluidas: '' });
+}
+function pausarAgenda(id) {
+  const a = _agenda.find(x => x.id === id); if (!a) return;
+  return _agAtualizar(id, { ativo: a.ativo === 'nao' ? 'sim' : 'nao' });
+}
+function excluirAgenda(id) {
+  const a = _agenda.find(x => x.id === id); if (!a) return;
+  if (!confirm('Excluir definitivamente a ação "' + a.titulo + '"?')) return;
+  _agenda = _agenda.filter(x => x.id !== id); renderAgenda();
+  _postarScript({ action: 'agenda_excluir', id }).catch(e => { alert('Erro ao excluir: ' + e.message); carregarAgenda(true); });
+}
+
+// ── ALARMES ──
+function verificarAlarmesAgenda() {
+  const agora = new Date();
+  _agenda.forEach(a => {
+    if (a.ativo === 'nao') return;
+    const occ = _agPendente(a); if (!occ) return;
+    const chaveBase = 'ag_alarme_' + a.id + '_' + _agDataStr(occ) + '_';
+    // Lembretes antecipados: tocam a partir do momento definido até a hora da ação
+    String(a.lembretes || '').split(',').forEach(k => {
+      const L = _AG_LEM[k]; if (!L) return;
+      const t = new Date(occ.getTime() - L.ms);
+      if (agora >= t && agora < occ && !_agLS(chaveBase + k)) {
+        _agLS(chaveBase + k, '1');
+        _agendaEnfileirar(a, occ, 'Lembrete — ' + L.nome, '🔔');
+      }
+    });
+    // Alarme principal: no dia, a partir da hora da ação (se ainda não concluída)
+    if (agora >= occ && _agDataStr(agora) === _agDataStr(occ) && !_agLS(chaveBase + 'dia')) {
+      _agLS(chaveBase + 'dia', '1');
+      _agendaEnfileirar(a, occ, 'É hoje — hora da ação', '⏰');
+    }
+  });
+  if (document.getElementById('aba-gerencia').classList.contains('active')) renderAgenda();
+}
+function _agendaEnfileirar(a, occ, tipo, icone) {
+  _agendaFila.push({ a, occ, tipo, icone });
+  try {
+    if ('Notification' in window && Notification.permission === 'granted')
+      new Notification(icone + ' ' + a.titulo, { body: tipo + '\n' + _agFmt(occ), requireInteraction: true });
+  } catch (e) {}
+  if (!_agendaAlertaAtual) _agendaMostrarProximo();
+}
+function _agendaMostrarProximo() {
+  const item = _agendaFila.shift();
+  _agendaAlertaAtual = item || null;
+  const box = document.getElementById('ag-alerta');
+  if (!item) { box.classList.remove('ativo'); _agendaPararSom(); return; }
+  document.getElementById('ag-alerta-icone').textContent = item.icone;
+  document.getElementById('ag-alerta-tipo').textContent = item.tipo;
+  document.getElementById('ag-alerta-titulo').textContent = item.a.titulo;
+  document.getElementById('ag-alerta-msg').textContent =
+    _agFmt(item.occ) + (item.a.responsavel ? '\nResponsável: ' + item.a.responsavel : '') + (item.a.descricao ? '\n\n' + item.a.descricao : '');
+  document.getElementById('ag-alerta-concl').style.display = item.icone === '⏰' ? '' : 'none';
+  document.getElementById('ag-alerta-cont').textContent = _agendaFila.length ? '+' + _agendaFila.length + ' alerta(s) na fila' : '';
+  box.classList.add('ativo');
+  _agendaTocarSom();
+}
+function agendaFecharAlerta() { _agendaPararSom(); _agendaMostrarProximo(); }
+function agendaConcluirDoAlerta() {
+  const it = _agendaAlertaAtual;
+  _agendaPararSom();
+  if (it) {
+    const lista = _agConcluidas(it.a);
+    const ds = _agDataStr(it.occ);
+    if (lista.indexOf(ds) === -1) { lista.push(ds); _agAtualizar(it.a.id, { concluidas: lista.join(',') }); }
+  }
+  _agendaMostrarProximo();
+}
+let _agAudio = null;
+function _agendaBeep() {
+  try {
+    _agAudio = _agAudio || new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach(dt => {
+      const o = _agAudio.createOscillator(), g = _agAudio.createGain();
+      o.type = 'square'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.25, _agAudio.currentTime + dt);
+      g.gain.exponentialRampToValueAtTime(0.001, _agAudio.currentTime + dt + 0.2);
+      o.connect(g); g.connect(_agAudio.destination);
+      o.start(_agAudio.currentTime + dt); o.stop(_agAudio.currentTime + dt + 0.2);
+    });
+  } catch (e) {}
+}
+function _agendaTocarSom() {
+  _agendaPararSom(); _agendaBeep();
+  let n = 0;
+  _agendaSomTimer = setInterval(() => { if (++n > 40) _agendaPararSom(); else _agendaBeep(); }, 1500);
+}
+function _agendaPararSom() { if (_agendaSomTimer) { clearInterval(_agendaSomTimer); _agendaSomTimer = null; } }
+function agendaPedirNotificacao() {
+  if (!('Notification' in window)) { alert('Este navegador não suporta notificações.'); return; }
+  Notification.requestPermission().then(_agendaAtualizarBtnNotif);
+}
+function _agendaAtualizarBtnNotif() {
+  const b = document.getElementById('ag-btn-notif'); if (!b) return;
+  const p = ('Notification' in window) ? Notification.permission : 'denied';
+  b.style.display = p === 'granted' ? 'none' : '';
+  if (p === 'denied') b.textContent = '🔕 Notificações bloqueadas no navegador';
+}
+// Liga o monitoramento ao abrir o sistema
+(function iniciarAgenda() {
+  const go = () => {
+    _agendaAtualizarBtnNotif();
+    carregarAgenda(true);
+    setInterval(verificarAlarmesAgenda, 30000);
+    setInterval(() => carregarAgenda(true), 5 * 60000);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
 </script>
 </body>
 </html>
