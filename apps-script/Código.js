@@ -166,6 +166,7 @@ function doGet(e) {
   if (params.action === 'ofuros') return ofuroListar();
   if (params.action === 'agenda') return agendaListar();
   if (params.action === 'pendencias_planilha') return retornarPlanilhaPendencias();
+  if (params.action === 'exportar_migracao') return exportarParaMigracao();
   if (params.action === 'contar_pendencias') {
     try {
       const ss  = SpreadsheetApp.getActiveSpreadsheet();
@@ -2124,4 +2125,16 @@ function retornarPlanilhaPendencias() {
   } catch (e) {
     return _ofuroJson({ status: 'erro', msg: e.message });
   }
+}
+
+// Exportação somente leitura de todas as abas (menos Ofurôs) para a migração ao app de gestão.
+function exportarParaMigracao() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const out = { status: 'ok', gerado_em: new Date().toISOString(), abas: {} };
+  ss.getSheets().forEach(function (aba) {
+    const nome = aba.getName();
+    if (nome === NOME_ABA_OFUROS) return;
+    out.abas[nome] = aba.getLastRow() ? aba.getDataRange().getDisplayValues() : [];
+  });
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
