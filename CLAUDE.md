@@ -1,6 +1,7 @@
-# App de Revisão Geral — Pousada Marie Claire
+# Controle de Ofurôs — Pousada Marie Claire
 
-Sistema de revisão dos apartamentos, pendências, gerência (compras, agenda) e ofurôs.
+App só de **Ofurôs** (agendamento, alarmes, taxas, estatísticas, relatório por funcionário, PDF).
+Revisão dos apartamentos, pendências, gerência (agenda e compras) e diretrizes **foram migrados** para o app de gestão: https://pousada-marie-claire.web.app. O cabeçalho do app tem um link discreto para ele.
 **Mais de uma pessoa (e mais de um Claude) altera este app.** Este repositório é a ÚNICA fonte do código.
 
 ## Quem mexe
@@ -10,9 +11,9 @@ Sistema de revisão dos apartamentos, pendências, gerência (compras, agenda) e
 ## Estrutura
 | O quê | Onde |
 |---|---|
-| Telas (HTML/CSS/JS num arquivo só) | `index.html` → publicado no GitHub Pages: https://diretoriamc.github.io/revisao-geral-pousada/ |
+| Telas (HTML/CSS/JS num arquivo só) | `index.html` → publicado no GitHub Pages: https://diretoriamc.github.io/revisao-geral-pousada/ (só Ofurôs) |
 | Backend (Google Apps Script, ligado à planilha) | `apps-script/Código.js` (+ `appsscript.json`, `.clasp.json`) |
-| Dados | Planilha Google `1o5hHmEGCsC0eQThEyilDgt92vdTYQvtXN6TYxF7J-_w` (abas: Painel, Histórico, Pendências, Histórico Pendências, Diretrizes, Compras e Orçamentos, Trocas Cartuchos, Ofurôs, Agenda Gerência) |
+| Dados | Planilha Google `1o5hHmEGCsC0eQThEyilDgt92vdTYQvtXN6TYxF7J-_w` (aba viva: **Ofurôs**. As demais — Painel, Histórico, Pendências, Histórico Pendências, Diretrizes, Compras e Orçamentos, Trocas Cartuchos, Agenda Gerência — estão **congeladas como arquivo**: não escreva nelas) |
 | Fotos | Pasta do Drive referida em `PASTA_RAIZ_DRIVE` no backend |
 | URL do backend | `SCRIPT_URL` em `index.html` (implantação fixa; o ID não muda a cada deploy) |
 
@@ -27,8 +28,9 @@ Sistema de revisão dos apartamentos, pendências, gerência (compras, agenda) e
 ## Cuidados técnicos
 - Células da planilha gravadas como texto (`setNumberFormat('@')`) para datas/horas não virarem números.
 - Escritas no backend usam `LockService`.
+- Backend congelado: as ações de revisão, pendências, diretrizes, serviços gerais, trocas de cartucho, compras e agenda (e o caminho padrão de "salvar revisão") devolvem `{status:'erro', msg:'Esta parte foi migrada...'}` sem gravar (`ACOES_MIGRADAS` / `respostaMigrada` em `Código.js`). Os GET de leitura seguem funcionando como arquivo, e `exportar_migracao` também. Seguem ativos: `ofuros`, `ofuro_*`, `upload_foto`/`upload_foto_pendencia` (fotos do app de gestão) e `notificar_revisao` (só envia e-mail à diretoria, não grava).
 - `doPost` recusa ações desconhecidas e revisões sem apartamento (evita linhas lixo quando uma versão velha do backend recebe uma ação nova durante a propagação do deploy). Depois de publicar o backend, espere a nova versão responder antes de testar gravações.
-- Alarmes (ofurôs e agenda da gerência) rodam no navegador: só tocam com o app aberto.
+- Alarmes dos ofurôs (30 min antes, ligar p/ restaurante 5 min depois, desligar ofurô 1h depois) rodam no navegador: só tocam com o app aberto.
 - O app não tem login: quem tem o link usa. Nomes de quem fez são digitados.
 - Comissões de ofurô são calculadas a partir do histórico da aba Ofurôs: nunca apague registros antigos.
 - Deploy do backend executa como quem publicou (`executeAs: USER_DEPLOYING`). Se outra conta publicar, o app passa a rodar como ela (e-mails de aviso saem dessa conta); essa conta precisa ser editora da planilha e da pasta de fotos e ter autorizado o script uma vez no editor do Apps Script.

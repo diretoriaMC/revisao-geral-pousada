@@ -19,6 +19,26 @@ const NOME_ABA_AGENDA     = 'Agenda Gerência';
 // e cole o ID dela aqui (está na URL: drive.google.com/drive/folders/ESTE_ID_AQUI)
 const PASTA_RAIZ_DRIVE = '1RO4_T-FlwKr2XuGh04j7EICUd_2OJ-cl';
 
+// ── Congelamento dos dados migrados ──────────────────────────────────────
+// Revisão, pendências, diretrizes, serviços gerais, trocas de cartucho, compras
+// e agenda foram migrados para o app de gestão. As abas ficam como arquivo
+// (leitura via GET continua funcionando). Ofurôs e fotos continuam aqui.
+const MSG_MIGRADO = 'Esta parte foi migrada para o app de gestão (pousada-marie-claire.web.app). A planilha ficou como arquivo.';
+const ACOES_MIGRADAS = [
+  'agenda_salvar', 'agenda_excluir',
+  'resolver_pendencia', 'atualizar_destinacao', 'adicionar_comentario_pendencia',
+  'marcar_urgente', 'editar_pendencia', 'excluir_pendencia',
+  'salvar_diretriz', 'excluir_diretriz',
+  'registrar_servicos_gerais', 'registrar_troca_cartucho',
+  'salvar_compra', 'excluir_compra', 'marcar_urgente_compra',
+  'adicionar_comentario_compra', 'marcar_concluida_compra'
+];
+function respostaMigrada() {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'erro', msg: MSG_MIGRADO }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 // ── POST ─────────────────────────────────────────────────────────────────
 function doPost(e) {
   try {
@@ -52,74 +72,12 @@ function doPost(e) {
     if (dados.action === 'ofuro_excluir')   return ofuroExcluir(dados.id);
     if (dados.action === 'ofuro_importar')  return ofuroImportar(dados.registros);
 
-    // Agenda da Gerência (ações periódicas / agendadas)
-    if (dados.action === 'agenda_salvar')   return agendaSalvar(dados.registro);
-    if (dados.action === 'agenda_excluir')  return agendaExcluir(dados.id);
+    // E-mail de aviso de revisão salva no app de gestão (só envia e-mail; não grava nada)
+    if (dados.action === 'notificar_revisao') return notificarRevisao(dados);
 
-    // Resolver pendência
-    if (dados.action === 'resolver_pendencia') {
-      return resolverPendencia(ss, dados);
-    }
-
-    // Atualizar destinação (interno/terceirizado) de uma pendência
-    if (dados.action === 'atualizar_destinacao') {
-      return atualizarDestinacao(ss, dados);
-    }
-
-    // Adicionar comentário/atualização ao histórico de uma pendência
-    if (dados.action === 'adicionar_comentario_pendencia') {
-      return adicionarComentarioPendencia(ss, dados);
-    }
-
-    // Marcar/desmarcar uma pendência como urgente
-    if (dados.action === 'marcar_urgente') {
-      return marcarUrgente(ss, dados);
-    }
-
-    // Editar pendência (descrição / data prevista)
-    if (dados.action === 'editar_pendencia') {
-      return editarPendencia(ss, dados);
-    }
-
-    // Excluir pendência
-    if (dados.action === 'excluir_pendencia') {
-      return excluirPendencia(ss, dados);
-    }
-
-    // Diretrizes — salvar/excluir
-    if (dados.action === 'salvar_diretriz') {
-      return salvarDiretriz(ss, dados);
-    }
-    if (dados.action === 'excluir_diretriz') {
-      return excluirDiretriz(ss, dados);
-    }
-
-    // Serviços Gerais — múltiplas observações em uma submissão
-    if (dados.action === 'registrar_servicos_gerais') {
-      return registrarServicosGerais(ss, dados);
-    }
-
-    // Dessalinizador — Trocas de cartuchos
-    if (dados.action === 'registrar_troca_cartucho') {
-      return registrarTrocaCartucho(ss, dados);
-    }
-
-    // Compras e Orçamentos (Gerência)
-    if (dados.action === 'salvar_compra') {
-      return salvarCompra(ss, dados);
-    }
-    if (dados.action === 'excluir_compra') {
-      return excluirCompra(ss, dados);
-    }
-    if (dados.action === 'marcar_urgente_compra') {
-      return marcarUrgenteCompra(ss, dados);
-    }
-    if (dados.action === 'adicionar_comentario_compra') {
-      return adicionarComentarioCompra(ss, dados);
-    }
-    if (dados.action === 'marcar_concluida_compra') {
-      return marcarConcluidaCompra(ss, dados);
-    }
+    // Partes migradas para o app de gestão (pousada-marie-claire.web.app):
+    // a planilha ficou como arquivo, então estas ações NÃO gravam mais nada.
+    if (ACOES_MIGRADAS.indexOf(dados.action) !== -1) return respostaMigrada();
 
     // Ação desconhecida: nunca tratar como revisão (evita gravar linhas vazias)
     if (dados.action) {
@@ -133,15 +91,8 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    // Registrar revisão completa — salva TUDO e retorna linhas das pendências
-    salvarHistorico(ss, dados);
-    atualizarPainel(ss, dados);
-    const linhasPendencias = criarPendencias(ss, dados);
-    enviarEmail(dados);
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'ok', linhas_pendencias: linhasPendencias }))
-      .setMimeType(ContentService.MimeType.JSON);
+    // Salvar revisão (caminho padrão antigo): congelado, a revisão agora é gravada no app de gestão
+    return respostaMigrada();
 
   } catch (err) {
     return ContentService
@@ -920,32 +871,74 @@ function enviarEmail(d) {
     .join('\n');
 
   const assunto = `✅ Revisão registrada — ${d.apartamento} | Pousada Marie Claire`;
-  const corpo = `
+  const corpo = corpoEmailRevisao_({
+    apartamento: d.apartamento, andar: d.andar, data: d.data_revisao, tecnico: d.tecnico,
+    pendencias: pendencias, proxima: d.proxima_revisao, observacoes: d.observacoes,
+    rodape: 'Os dados foram salvos automaticamente no Google Sheets.'
+  });
+
+  GmailApp.sendEmail(EMAIL_DESTINO, assunto, corpo);
+}
+
+// Corpo do e-mail de revisão (compartilhado por enviarEmail e notificarRevisao)
+function corpoEmailRevisao_(x) {
+  return `
 Olá, Leonardo!
 
 Uma nova revisão geral foi registrada:
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
-🏨 ${d.apartamento}  (${d.andar})
-📅 Data: ${d.data_revisao}
-👷 Técnico: ${d.tecnico}
+🏨 ${x.apartamento}  (${x.andar})
+📅 Data: ${x.data}
+👷 Técnico: ${x.tecnico}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-${pendencias ? `🔧 PENDÊNCIAS ABERTAS NESTA REVISÃO:\n${pendencias}\n\n` : '✅ Nenhuma pendência registrada.\n\n'}
-📅 Próxima revisão programada: ${d.proxima_revisao}
+${x.pendencias ? `🔧 PENDÊNCIAS ABERTAS NESTA REVISÃO:\n${x.pendencias}\n\n` : '✅ Nenhuma pendência registrada.\n\n'}
+📅 Próxima revisão programada: ${x.proxima}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 📝 OBSERVAÇÕES GERAIS:
-${d.observacoes || '—'}
+${x.observacoes || '—'}
 
-Os dados foram salvos automaticamente no Google Sheets.
+${x.rodape}
 
 Atenciosamente,
 Sistema de Controle de Revisões
 Pousada Marie Claire
   `;
+}
 
-  GmailApp.sendEmail(EMAIL_DESTINO, assunto, corpo);
+// ── Aviso de revisão salva no app de gestão ──────────────────────────────
+// POST {action:'notificar_revisao', local, andar, data, proxima, tecnico, itens, obs,
+//       problemas, obsGerais, pendencias:[{secao, descricao}]}
+// Só envia o e-mail para EMAIL_DESTINO; não grava nada na planilha.
+function notificarRevisao(d) {
+  try {
+    const fmt = function(v) {
+      const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? m[3] + '/' + m[2] + '/' + m[1] : (v || '—');
+    };
+    const lista = (d.pendencias || [])
+      .filter(function(p) { return p && p.descricao && String(p.descricao).trim() !== ''; })
+      .map(function(p) { return '• ' + (p.secao || 'Geral') + ': ' + p.descricao; });
+    if (d.problemas && String(d.problemas).trim() !== '' && d.problemas !== '—') {
+      lista.push('• Problemas: ' + d.problemas);
+    }
+    const local = d.local || '—';
+    const corpo = corpoEmailRevisao_({
+      apartamento: local, andar: d.andar || '—', data: fmt(d.data), tecnico: d.tecnico || '—',
+      pendencias: lista.join('\n'), proxima: fmt(d.proxima), observacoes: d.obsGerais,
+      rodape: 'Os dados foram salvos no app de gestão (pousada-marie-claire.web.app).'
+    });
+    GmailApp.sendEmail(EMAIL_DESTINO, '✅ Revisão registrada — ' + local + ' | Pousada Marie Claire', corpo);
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'erro', msg: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }
 
 // ── Teste diagnóstico — execute manualmente no editor do Apps Script ─────
