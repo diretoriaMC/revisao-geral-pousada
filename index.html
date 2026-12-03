@@ -470,6 +470,13 @@
       margin-bottom: 10px;
     }
     .pendencia-item:last-child { margin-bottom: 0; }
+    /* Pendências recolhidas: só o resumo aparece; toque para expandir */
+    .pc-head { cursor: pointer; position: relative; padding-right: 26px; }
+    .pc-seta { position: absolute; right: 0; top: 0; font-size: 14px; color: #8a9ab0; transition: transform .2s; }
+    .pc-fechado .pc-body { display: none; }
+    .pc-fechado .pc-seta { transform: rotate(-90deg); }
+    .pc-fechado .pendencia-desc, .pc-fechado .pend-desc-text { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .pc-fechado .pc-head .pendencia-meta, .pc-fechado .pc-head .pend-data-abertura { margin-bottom: 0; }
     .pendencia-secao {
       font-size: 12px;
       font-weight: 700;
@@ -3298,6 +3305,12 @@ function removerFotoResolucao(idPend, thumbId) {
 // Cache das pendências exibidas na aba Apartamentos (usado na edição)
 const _pendAptoCache = {};
 
+function pcToggle(ev, head) {
+  if (ev && ev.target && ev.target.closest('input,button,label,select,textarea,a')) return;
+  const card = head.closest('.pc-card');
+  if (card) card.classList.toggle('pc-fechado');
+}
+
 function carregarPendencias(nomeApto) {
   const box   = document.getElementById('pendencias-box');
   const lista = document.getElementById('lista-pendencias');
@@ -3315,7 +3328,7 @@ function carregarPendencias(nomeApto) {
       pendencias.forEach(p => {
         _pendAptoCache[p.id] = p;   // guarda para edição (destinação, responsável, etc.)
         const div = document.createElement('div');
-        div.className = 'pendencia-item';
+        div.className = 'pendencia-item pc-card pc-fechado';
         div.id = 'pend-' + p.id;
         const fotosArr = p.fotos && p.fotos !== '—'
           ? p.fotos.split('\n').filter(l => l.trim() !== '')
@@ -3335,9 +3348,13 @@ function carregarPendencias(nomeApto) {
              </div>`
           : '';
         div.innerHTML = `
+          <div class="pc-head" onclick="pcToggle(event,this)">
+          <span class="pc-seta">▼</span>
           <div class="pendencia-secao">${p.secao}</div>
           <div class="pendencia-desc">${p.descricao}</div>
-          <div class="pendencia-meta">📅 Aberta em ${p.data_abertura} · 👷 ${p.tecnico_abre}</div>
+          <div class="pendencia-meta">📅 Aberta em ${p.data_abertura} · 👷 ${p.tecnico_abre}${fotosArr.length ? ' · 📷 ' + fotosArr.length : ''}</div>
+          </div>
+          <div class="pc-body">
           ${fotosHtml}
           <div style="display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap;">
             <button class="btn-edit-diretriz" onclick="editarPendenciaApto('${p.id}', ${p.linha_planilha})">✏️ Editar</button>
@@ -3364,6 +3381,7 @@ function carregarPendencias(nomeApto) {
           <div class="pendencia-resolver">
             <input type="text" placeholder="Nome de quem resolveu" id="tec-${p.id}">
             <button class="btn-resolver" onclick="resolverPendencia('${p.id}', ${p.linha_planilha})">✅ Resolver</button>
+          </div>
           </div>
         `;
         lista.appendChild(div);
@@ -4981,12 +4999,16 @@ function renderPendenciasGeral() {
         const dispForm = temDest ? 'none' : '';
         const checked = _pendSelecionadas.has(p.id) ? 'checked' : '';
         html += `
-          <div class="pend-card ${urg ? 'urgente' : ''}" id="pendg-${_escHtml(p.id)}">
+          <div class="pend-card pc-card pc-fechado ${urg ? 'urgente' : ''}" id="pendg-${_escHtml(p.id)}">
+            <div class="pc-head" onclick="pcToggle(event,this)">
+            <span class="pc-seta">▼</span>
             <div style="display:flex;align-items:flex-start;gap:0;margin-bottom:6px;">
               <input type="checkbox" class="pend-check" data-id="${_escHtml(p.id)}" ${checked} onchange="togglePendSelecionada('${_escHtml(p.id)}', this.checked)">
               <div class="pend-desc-text" style="flex:1;">${urgBadgeHtml}${_escHtml(p.descricao) || '—'}</div>
             </div>
-            <div class="pend-data-abertura">📅 Aberta em ${_escHtml(p.data_abertura)} · 👷 ${_escHtml(p.tecnico_abre) || '—'}</div>
+            <div class="pend-data-abertura">📅 Aberta em ${_escHtml(p.data_abertura)} · 👷 ${_escHtml(p.tecnico_abre) || '—'}${fotosArr.length ? ' · 📷 ' + fotosArr.length : ''}</div>
+            </div>
+            <div class="pc-body">
             ${fotosHtml}
             <div style="margin-top:6px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
               ${tagDest}${responsavel ? '<span style="font-size:12px;color:#555;font-weight:600;">👤 ' + _escHtml(responsavel) + '</span>' : ''}
@@ -5025,6 +5047,7 @@ function renderPendenciasGeral() {
             </div>
             <div class="historico-container" id="hist-${_escHtml(p.id)}">
               <div class="historico-loading">Carregando...</div>
+            </div>
             </div>
           </div>`;
       });
@@ -5153,14 +5176,18 @@ function renderPendPorCategoria(filtradas, lista) {
       const dispForm = temDest ? 'none' : '';
       const checked = _pendSelecionadas.has(p.id) ? 'checked' : '';
       html += `
-        <div class="pend-card ${urg ? 'urgente' : ''}" id="pendg-${_escHtml(p.id)}">
+        <div class="pend-card pc-card pc-fechado ${urg ? 'urgente' : ''}" id="pendg-${_escHtml(p.id)}">
+          <div class="pc-head" onclick="pcToggle(event,this)">
+          <span class="pc-seta">▼</span>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
             <input type="checkbox" class="pend-check" data-id="${_escHtml(p.id)}" ${checked} onchange="togglePendSelecionada('${_escHtml(p.id)}', this.checked)">
             <span class="pend-apto-badge">🏨 ${_escHtml(p.apartamento) || '?'}</span>
             ${urgBadgeHtml}
           </div>
           <div class="pend-desc-text" style="margin-bottom:6px;">${_escHtml(p.descricao) || '—'}</div>
-          <div class="pend-data-abertura">📅 Aberta em ${_escHtml(p.data_abertura)} · 👷 ${_escHtml(p.tecnico_abre) || '—'}</div>
+          <div class="pend-data-abertura">📅 Aberta em ${_escHtml(p.data_abertura)} · 👷 ${_escHtml(p.tecnico_abre) || '—'}${fotosArr.length ? ' · 📷 ' + fotosArr.length : ''}</div>
+          </div>
+          <div class="pc-body">
           ${fotosHtml}
           <div style="margin-top:6px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
             ${tagDest}${responsavel ? '<span style="font-size:12px;color:#555;font-weight:600;">👤 ' + _escHtml(responsavel) + '</span>' : ''}
@@ -5199,6 +5226,7 @@ function renderPendPorCategoria(filtradas, lista) {
           </div>
           <div class="historico-container" id="hist-${_escHtml(p.id)}">
             <div class="historico-loading">Carregando...</div>
+          </div>
           </div>
         </div>`;
     });
